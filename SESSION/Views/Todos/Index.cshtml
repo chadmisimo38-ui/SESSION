@@ -1,0 +1,61 @@
+﻿@using SESSION.Services
+@using SESSION.ViewModels
+@using SESSION.Enums
+@using Microsoft.AspNetCore.Http
+
+@{
+    ViewData["Title"] = "Todo List";
+
+    var todos = SessionManagerService
+        .getFromSession<List<TodoAddVM>>("list", Context.Session)
+        ?? new List<TodoAddVM>();
+}
+
+<div class="container mt-4">
+    <h2 class="mb-3">Todo List</h2>
+
+    @if (!todos.Any())
+    {
+        <div class="alert alert-info">
+            No todos found.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Libelle</th>
+                    <th>Description</th>
+                    <th>Date Limite</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var todo in todos)
+                {
+                    <tr>
+                        <td>@todo.Libelle</td>
+                        <td>@todo.Description</td>
+                        <td>@todo.DateLimite.ToShortDateString()</td>
+                        <td>
+                            <span class="badge bg-success">
+                                @todo.Statut
+                            </span>
+                        </td>
+                        <td>
+                            <form asp-action="Delete" asp-controller="Todos" method="post">
+                                <input type="hidden" name="libelle" value="@todo.Libelle" />
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                }
+            </tbody>
+        </table>
+    }
+</div>
